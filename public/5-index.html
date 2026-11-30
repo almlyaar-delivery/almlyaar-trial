@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f2a3d">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><title>Almlyaar</title>
+<style>
+:root{--bg:#0f2a3d;--ac:#f5a623;--cd:#fff;--tx:#17252f;--mu:#5d6d79;--ok:#1f9d55}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#eef2f5;color:var(--tx)}
+body.ur{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",system-ui,serif;line-height:2}
+header{background:var(--bg);color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header b{font-size:17px;color:var(--ac)}.lang button{background:none;border:1px solid #fff5;color:#fff;border-radius:6px;padding:4px 9px;margin:0 2px;cursor:pointer}
+.lang button.on{background:var(--ac);color:#000;border-color:var(--ac)}
+nav{display:flex;background:#fff;border-bottom:1px solid #d8e0e6}nav button{flex:1;padding:12px 4px;border:0;background:none;font:inherit;font-weight:600;color:var(--mu);border-bottom:3px solid transparent;cursor:pointer}
+nav button.on{color:var(--bg);border-color:var(--ac)}
+main{max-width:640px;margin:0 auto;padding:14px}.card{background:var(--cd);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0001}
+label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}input,select,textarea{width:100%;padding:10px;border:1px solid #c9d3da;border-radius:8px;font:inherit;background:#fff}
+.btn{background:var(--ac);color:#000;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;width:100%;margin-top:10px}
+.btn.sec{background:#e3e9ee}.btn.red{background:#fde4e1;color:#a3281d}.btn.sm{width:auto;padding:8px 14px;margin:4px 0}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.mu{color:var(--mu);font-size:13px}
+.tag{display:inline-block;background:#e8eef3;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}.tag.ok{background:#d9f3e4;color:var(--ok)}
+.steps{display:flex;gap:4px;margin:10px 0}.steps i{flex:1;height:6px;border-radius:3px;background:#d8e0e6}.steps i.on{background:var(--ok)}
+.pick{border:2px solid #d8e0e6;border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}.pick.on{border-color:var(--ac);background:#fff8ea}
+.demo{text-align:center;font-size:12px;color:var(--mu);padding:14px}h3{margin:0 0 6px}.err{background:#fde4e1;color:#a3281d;padding:8px;border-radius:8px;margin-bottom:8px}
+</style></head><body><header><b id="brand"></b><span class="lang" id="lang"></span></header><nav id="nav"></nav><main id="app"></main>
+<div class="demo" id="demo"></div>
+<script>
+const T={
+ar:{customer:'عميل',company:'شركة',driver:'سائق',new:'طلب جديد',mine:'طلباتي',kind:'نوع النقل',furniture:'أثاث',materials:'مواد بناء',other:'أخرى',from:'من',to:'إلى',load:'وصف الحمولة',workers:'عدد العمال',floor:'الدور',lift:'يوجد مصعد',when:'الموعد',vehicle:'نوع المركبة',pickup:'بيك أب',medium:'شاحنة متوسطة',heavy:'شاحنة ثقيلة',lowbed:'تريلا / لوبد',send:'أرسل الطلب',
+quotes:'العروض',noq:'بانتظار عروض الشركات...',choose:'اختر هذا العرض',aed:'درهم',s_new:'بانتظار العروض',s_quoted:'وصلت عروض',s_chosen:'بانتظار تعيين مركبة',s_assigned:'بانتظار قبول السائق',s_accepted:'السائق قبل الطلب',s_enroute:'في الطريق إليك',s_arrived:'وصل لموقع التحميل',s_loaded:'تم التحميل',s_delivered:'تم التسليم',s_cancelled:'ملغي',cancel:'إلغاء الطلب',sure:'متأكد؟',
+vehicleis:'المركبة',drv:'السائق',plate:'اللوحة',none:'لا يوجد',reqs:'الطلبات',myq:'عرضي',price:'السعر (درهم)',sendq:'أرسل العرض',fee:'عمولة التطبيق 10%',recv:'تستلم',assign:'عيّن مركبة',fleet:'الأسطول',free:'متاح',busy:'في مهمة',cmp:'الشركة',who:'من أنت؟',accept:'قبول',decline:'رفض',next:'الخطوة التالية',jobs:'مهامي',nojobs:'لا توجد مهام',reset:'إعادة ضبط البيانات التجريبية',
+adv_accepted:'في الطريق',adv_enroute:'وصلت',adv_arrived:'تم التحميل',adv_loaded:'تأكيد التسليم',earn:'ربحك',pay:'تم تحرير الدفع للشركة (تجريبي)',
+demo:'نسخة تجريبية: بيانات وهمية، لا دفع حقيقي، لا حسابات.',empty:'لا شيء بعد',picked:'تم اختيار شركتك',lost:'اختير عرض آخر',err:'خطأ، حاول مرة أخرى'},
+en:{customer:'Customer',company:'Company',driver:'Driver',new:'New order',mine:'My orders',kind:'Type',furniture:'Furniture',materials:'Materials',other:'Other',from:'From',to:'To',load:'Load description',workers:'Workers',floor:'Floor',lift:'Lift available',when:'Time',vehicle:'Vehicle type',pickup:'Pickup',medium:'Medium truck',heavy:'Heavy truck',lowbed:'Trailer / lowbed',send:'Send request',
+quotes:'Quotes',noq:'Waiting for company quotes...',choose:'Choose this quote',aed:'AED',s_new:'Waiting for quotes',s_quoted:'Quotes received',s_chosen:'Waiting for a vehicle',s_assigned:'Waiting for driver',s_accepted:'Driver accepted',s_enroute:'On the way',s_arrived:'Arrived at pickup',s_loaded:'Loaded',s_delivered:'Delivered',s_cancelled:'Cancelled',cancel:'Cancel order',sure:'Sure?',
+vehicleis:'Vehicle',drv:'Driver',plate:'Plate',none:'None',reqs:'Requests',myq:'My quote',price:'Price (AED)',sendq:'Send quote',fee:'App commission 10%',recv:'You receive',assign:'Assign vehicle',fleet:'Fleet',free:'Available',busy:'On a job',cmp:'Company',who:'Who are you?',accept:'Accept',decline:'Decline',next:'Next step',jobs:'My jobs',nojobs:'No jobs',reset:'Reset demo data',
+adv_accepted:'On my way',adv_enroute:'Arrived',adv_arrived:'Loaded',adv_loaded:'Confirm delivery',earn:'Your earning',pay:'Payment released to the company (demo)',
+demo:'Trial version: fake data, no real payment, no accounts.',empty:'Nothing yet',picked:'Your company was chosen',lost:'Another quote was chosen',err:'Error, try again'},
+ur:{customer:'گاہک',company:'کمپنی',driver:'ڈرائیور',new:'نیا آرڈر',mine:'میرے آرڈر',kind:'قسم',furniture:'فرنیچر',materials:'تعمیراتی سامان',other:'دیگر',from:'کہاں سے',to:'کہاں تک',load:'سامان کی تفصیل',workers:'مزدور',floor:'منزل',lift:'لفٹ موجود ہے',when:'وقت',vehicle:'گاڑی کی قسم',pickup:'پک اپ',medium:'درمیانی ٹرک',heavy:'بھاری ٹرک',lowbed:'ٹریلر / لو بیڈ',send:'درخواست بھیجیں',
+quotes:'قیمتیں',noq:'کمپنیوں کی قیمتوں کا انتظار...',choose:'یہ قیمت منتخب کریں',aed:'درہم',s_new:'قیمتوں کا انتظار',s_quoted:'قیمتیں آ گئیں',s_chosen:'گاڑی کا انتظار',s_assigned:'ڈرائیور کا انتظار',s_accepted:'ڈرائیور نے قبول کیا',s_enroute:'راستے میں',s_arrived:'لوڈنگ پر پہنچ گیا',s_loaded:'لوڈ ہو گیا',s_delivered:'پہنچا دیا',s_cancelled:'منسوخ',cancel:'آرڈر منسوخ کریں',sure:'یقین ہے؟',
+vehicleis:'گاڑی',drv:'ڈرائیور',plate:'نمبر پلیٹ',none:'کوئی نہیں',reqs:'درخواستیں',myq:'میری قیمت',price:'قیمت (درہم)',sendq:'قیمت بھیجیں',fee:'ایپ کمیشن 10%',recv:'آپ کو ملے گا',assign:'گاڑی مقرر کریں',fleet:'گاڑیاں',free:'دستیاب',busy:'کام پر',cmp:'کمپنی',who:'آپ کون ہیں؟',accept:'قبول',decline:'انکار',next:'اگلا مرحلہ',jobs:'میرے کام',nojobs:'کوئی کام نہیں',reset:'ڈیمو ڈیٹا ری سیٹ',
+adv_accepted:'میں راستے میں ہوں',adv_enroute:'پہنچ گیا',adv_arrived:'لوڈ ہو گیا',adv_loaded:'ڈیلیوری کی تصدیق',earn:'آپ کی کمائی',pay:'کمپنی کو ادائیگی جاری (ڈیمو)',
+demo:'ٹرائل ورژن: فرضی ڈیٹا، کوئی ادائیگی نہیں، کوئی اکاؤنٹ نہیں۔',empty:'ابھی کچھ نہیں',picked:'آپ کی کمپنی منتخب ہوئی',lost:'دوسری قیمت منتخب ہوئی',err:'خرابی، دوبارہ کوشش کریں'}};
+const QP=new URLSearchParams(location.search);for(const k of ['lang','role','cid','did','mine'])if(QP.has(k))localStorage.setItem(k,k==='mine'?JSON.stringify(QP.get(k).split(',')):QP.get(k));
+const LS=window.localStorage,g=(k,d)=>LS.getItem(k)||d;
+let lang=g('lang','ar'),role=g('role','customer'),cid=g('cid','c1'),did=g('did','d1'),view='list',S=null,form={},sel=null,confirmCancel=null,err='';
+const t=k=>T[lang][k]||k,esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS=['accepted','enroute','arrived','loaded','delivered'];
+const mine=()=>JSON.parse(g('mine','[]'));
+async function api(p,b){try{const r=await fetch('/api'+p,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{});const j=await r.json();if(!r.ok)throw j.error;err='';return j}catch(e){err=t('err')+(typeof e==='string'?' ('+e+')':'');return null}}
+async function load(){const j=await api('/state');if(j){S=j}render()}
+const comp=id=>S.companies.find(c=>c.id===id),veh=id=>S.vehicles.find(v=>v.id===id),drv=id=>S.drivers.find(d=>d.id===id);
+const cname=id=>comp(id).name[lang];
+function setLang(l){lang=l;LS.setItem('lang',l);document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.body.className=l;render()}
+const BR={ar:'المليار لخدمات التوصيل',en:'Almlyaar Delivery Services',ur:'المیار ڈیلیوری سروسز'};
+function head(){document.getElementById('brand').textContent=BR[lang];document.title=BR[lang];document.getElementById('lang').innerHTML=[['ar','العربية'],['en','English'],['ur','اردو']].map(([l,n])=>`<button class="${l===lang?'on':''}" onclick="setLang('${l}')">${n}</button>`).join('');
+document.getElementById('nav').innerHTML=['customer','company','driver'].map(r=>`<button class="${r===role?'on':''}" onclick="setRole('${r}')">${t(r)}</button>`).join('');document.getElementById('demo').innerHTML=t('demo')+`<br><a href="#" onclick="doReset();return false">${t('reset')}</a>`}
+function setRole(r){role=r;LS.setItem('role',r);view='list';sel=null;render()}
+async function doReset(){await api('/reset',{});LS.removeItem('mine');view='list';load()}
+function bar(o){const i=STEPS.indexOf(o.status);return `<div class="steps">${STEPS.map((s,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div>`}
+function route(o){return `<div><b>${esc(o.from)||'—'}</b> ${lang==='en'?'→':'←'} ${esc(o.to)||'—'}</div><div class="mu">${t(o.kind)} · ${t(o.vehicleType)} · ${esc(o.when)}<br>${esc(o.load)} · ${t('workers')}: ${o.workers} · ${t('floor')}: ${o.floor} · ${t('lift')}: ${o.lift?'✓':'✗'}</div>`}
+function render(){head();if(!S){document.getElementById('app').innerHTML='…';return}
+const app=document.getElementById('app'),e=err?`<div class="err">${esc(err)}</div>`:'';
+if(role==='customer')app.innerHTML=e+(view==='new'?custNew():custList());
+else if(role==='company')app.innerHTML=e+compView();else app.innerHTML=e+drvView()}
+// ---- customer
+function custList(){const ids=mine(),os=S.orders.filter(o=>ids.includes(o.id)).reverse();
+return `<button class="btn" onclick="view='new';form={kind:'furniture',vehicleType:'pickup',workers:0,floor:0};render()">+ ${t('new')}</button><h3 style="margin-top:14px">${t('mine')}</h3>`+(os.length?os.map(custCard).join(''):`<div class="card mu">${t('empty')}</div>`)}
+function custCard(o){let h=`<div class="card"><div class="row"><span class="tag ${o.status==='delivered'?'ok':''}">${t('s_'+o.status)}</span><span class="mu">#${o.id}</span></div>${route(o)}`;
+if(o.status==='quoted'||o.status==='new'){h+=`<h3 style="margin-top:10px">${t('quotes')}</h3>`+(o.quotes.length?o.quotes.slice().sort((a,b)=>a.price-b.price).map(q=>`<div class="pick row"><span><b>${esc(cname(q.company))}</b><br><span class="mu">${t(o.vehicleType)}</span></span><span><b>${q.price} ${t('aed')}</b> <button class="btn sm" onclick="choose('${o.id}','${q.company}')">${t('choose')}</button></span></div>`).join(''):`<div class="mu">${t('noq')}</div>`)}
+else if(o.status!=='cancelled'){const q=o.quotes.find(x=>x.company===o.chosen);h+=`<div class="mu">${t('cmp')}: ${esc(cname(o.chosen))} · ${q.price} ${t('aed')}</div>`;
+if(o.vehicle){const v=veh(o.vehicle);h+=`<div class="pick on">${t('vehicleis')}: ${t(v.type)} · ${t('plate')}: ${esc(v.plate)}<br>${t('drv')}: ${esc(drv(v.driver).name)}</div>`}
+if(STEPS.includes(o.status))h+=bar(o)}
+if(!['delivered','cancelled','loaded'].includes(o.status))h+=confirmCancel===o.id?`<button class="btn red" onclick="cancelO('${o.id}')">${t('sure')}</button>`:`<button class="btn sec" onclick="confirmCancel='${o.id}';render()">${t('cancel')}</button>`;
+return h+'</div>'}
+async function choose(id,c){await api(`/orders/${id}/choose`,{company:c});load()}
+async function cancelO(id){confirmCancel=null;await api(`/orders/${id}/cancel`,{});load()}
+function opts(l,v){return l.map(x=>`<option value="${x}" ${x===v?'selected':''}>${t(x)}</option>`).join('')}
+function custNew(){return `<div class="card"><h3>${t('new')}</h3>
+<label>${t('kind')}</label><select onchange="form.kind=this.value">${opts(['furniture','materials','other'],form.kind)}</select>
+<label>${t('from')}</label><input value="${esc(form.from||'')}" oninput="form.from=this.value">
+<label>${t('to')}</label><input value="${esc(form.to||'')}" oninput="form.to=this.value">
+<label>${t('load')}</label><textarea rows="2" oninput="form.load=this.value">${esc(form.load||'')}</textarea>
+<label>${t('vehicle')}</label>${['pickup','medium','heavy','lowbed'].map(v=>`<div class="pick ${form.vehicleType===v?'on':''}" onclick="form.vehicleType='${v}';render2()">${t(v)}</div>`).join('')}
+<div class="row"><div style="flex:1"><label>${t('workers')}</label><input type="number" min="0" value="${form.workers}" oninput="form.workers=this.value"></div><div style="flex:1"><label>${t('floor')}</label><input type="number" min="0" value="${form.floor}" oninput="form.floor=this.value"></div></div>
+<label><input type="checkbox" style="width:auto" ${form.lift?'checked':''} onchange="form.lift=this.checked"> ${t('lift')}</label>
+<label>${t('when')}</label><input value="${esc(form.when||'')}" oninput="form.when=this.value" placeholder="2026-12-05 10:00">
+<button class="btn" onclick="sendOrder()">${t('send')}</button><button class="btn sec" onclick="view='list';render()">‹</button></div>`}
+function render2(){document.getElementById('app').innerHTML=custNew()}
+async function sendOrder(){const o=await api('/orders',form);if(o){LS.setItem('mine',JSON.stringify([...mine(),o.id]));view='list'}load()}
+// ---- company
+function compView(){const cs=S.companies;let h=`<div class="card"><label>${t('who')}</label><select onchange="cid=this.value;LS.setItem('cid',cid);sel=null;render()">${cs.map(c=>`<option value="${c.id}" ${c.id===cid?'selected':''}>${esc(c.name[lang])}</option>`).join('')}</select></div>`;
+if(sel){const o=S.orders.find(x=>x.id===sel);if(o)return h+compOrder(o)+`<button class="btn sec" onclick="sel=null;render()">‹</button>`}
+const os=S.orders.slice().reverse();h+=`<h3>${t('reqs')}</h3>`+(os.length?os.map(o=>{const q=o.quotes.find(x=>x.company===cid);const st=o.chosen&&o.chosen!==cid?t('lost'):o.chosen===cid?t('picked'):q?t('myq')+': '+q.price:t('s_'+o.status);
+return `<div class="card pick" onclick="sel='${o.id}';render()"><div class="row"><span class="tag ${o.chosen===cid?'ok':''}">${st}</span><span class="mu">#${o.id}</span></div>${route(o)}</div>`}).join(''):`<div class="card mu">${t('empty')}</div>`);
+h+=`<h3>${t('fleet')}</h3><div class="card">`+S.vehicles.filter(v=>v.c===cid).map(v=>{const b=S.orders.some(o=>o.vehicle===v.id&&!['delivered','cancelled'].includes(o.status));return `<div class="row"><span>${t(v.type)} · ${esc(v.plate)} · ${esc(drv(v.driver).name)}</span><span class="tag ${b?'':'ok'}">${b?t('busy'):t('free')}</span></div>`}).join('')+'</div>';return h}
+function compOrder(o){const q=o.quotes.find(x=>x.company===cid);let h=`<div class="card"><div class="row"><span class="tag">${t('s_'+o.status)}</span></div>${route(o)}`;
+if(o.status==='new'||o.status==='quoted'){const p=form['p'+o.id]||(q?q.price:'');h+=`<label>${t('price')}</label><input type="number" min="1" value="${p}" oninput="form['p${o.id}']=this.value;fee(this.value)"><div class="mu" id="fee"></div><button class="btn" onclick="sendQ('${o.id}')">${t('sendq')}</button>`}
+else if(o.chosen&&o.chosen!==cid)h+=`<div class="mu">${t('lost')}</div>`;
+else if(o.chosen===cid){if(o.status==='chosen'){const vs=S.vehicles.filter(v=>v.c===cid&&v.type===o.vehicleType&&!S.orders.some(x=>x.vehicle===v.id&&!['delivered','cancelled'].includes(x.status)));
+h+=`<h3 style="margin-top:10px">${t('assign')}</h3>`+(vs.length?vs.map(v=>`<div class="pick row"><span>${t(v.type)} · ${esc(v.plate)} · ${esc(drv(v.driver).name)}</span><button class="btn sm" onclick="assign('${o.id}','${v.id}')">${t('assign')}</button></div>`).join(''):`<div class="mu">${t('none')}</div>`)}
+else if(o.vehicle){const v=veh(o.vehicle);h+=`<div class="pick on">${t(v.type)} · ${esc(v.plate)} · ${esc(drv(v.driver).name)}</div>`+(STEPS.includes(o.status)?bar(o):'')}}
+return h+'</div>'}
+function fee(v){const e=document.getElementById('fee');if(e)e.textContent=v>0?`${t('fee')}: ${Math.round(v*.1)} · ${t('recv')}: ${Math.round(v*.9)} ${t('aed')}`:''}
+async function sendQ(id){const p=form['p'+id];await api(`/orders/${id}/quote`,{company:cid,price:p});load()}
+async function assign(id,v){await api(`/orders/${id}/assign`,{vehicle:v});load()}
+// ---- driver
+function drvView(){let h=`<div class="card"><label>${t('who')}</label><select onchange="did=this.value;LS.setItem('did',did);render()">${S.drivers.map(d=>`<option value="${d.id}" ${d.id===did?'selected':''}>${esc(d.name)} (${esc(cname(veh2(d.id).c))})</option>`).join('')}</select></div><h3>${t('jobs')}</h3>`;
+const v=veh2(did),os=S.orders.filter(o=>o.vehicle===v.id).reverse();
+return h+(os.length?os.map(o=>{let x=`<div class="card"><div class="row"><span class="tag ${o.status==='delivered'?'ok':''}">${t('s_'+o.status)}</span><span class="mu">#${o.id}</span></div>${route(o)}`;
+const q=o.quotes.find(z=>z.company===o.chosen);
+if(o.status==='assigned')x+=`<div class="mu">${t('earn')}: ${Math.round(q.price*.9)} ${t('aed')}</div><div class="row"><button class="btn sm" onclick="act('${o.id}','accept')">${t('accept')}</button><button class="btn sec sm" onclick="act('${o.id}','decline')">${t('decline')}</button></div>`;
+else if(STEPS.includes(o.status)&&o.status!=='delivered')x+=bar(o)+`<button class="btn" onclick="act('${o.id}','advance')">${t('adv_'+o.status)}</button>`;
+else if(o.status==='delivered')x+=bar(o)+`<div class="mu">${t('earn')}: ${Math.round(q.price*.9)} ${t('aed')} · ${t('pay')}</div>`;
+return x+'</div>'}).join(''):`<div class="card mu">${t('nojobs')}</div>`)}
+const veh2=d=>S.vehicles.find(v=>v.driver===d);
+async function act(id,a){await api(`/orders/${id}/${a}`,{});load()}
+setLang(lang);load();setInterval(()=>{if(!(role==='customer'&&view==='new')&&!document.activeElement.matches('input,textarea,select'))load()},3000);
+</script></body></html>
